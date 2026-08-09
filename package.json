@@ -1,0 +1,23 @@
+{
+  "name": "@ares/comics",
+  "version": "1.0.0",
+  "description": "Ares Comics engine",
+  "main": "index.js",
+  "type": "module",
+  "dependencies": {
+    "@ares/web-ui": "workspace:^"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Roberto Stefani",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rstefani87info/ares-comics.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rstefani87info/ares-comics.git/issues"
+  },
+  "homepage": "https://github.com/rstefani87info/ares-comics.git#readme"
+}

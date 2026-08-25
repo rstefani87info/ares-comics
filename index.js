@@ -7,6 +7,27 @@ import {
   makeSafeDomId,
 } from "@ares/web-ui/html5.js";
 
+export * from "./ai/index.js";
+
+function validateRoot(root, context) {
+  if (!root || !root.ownerDocument) {
+    throw new TypeError(`@ares/comics ${context}: root element with ownerDocument is required`);
+  }
+}
+
+function isNonEmptyString(v) {
+  return typeof v === "string" && v.length > 0;
+}
+
+function createImage(img, src, parent, context) {
+  if (!isNonEmptyString(src)) {
+    console.warn(`@ares/comics ${context}: missing image src, skipping image creation`);
+    return null;
+  }
+  img.src = src;
+  return img;
+}
+
 export class ComicsHTMLRenderer {
   constructor() {
     this.sceneBackgroundZIndex = 1000;
@@ -15,39 +36,48 @@ export class ComicsHTMLRenderer {
   }
 
   showNumber(number, logo, title, cover, style, root, pages) {
+    validateRoot(root, "showNumber");
+    if (number == null) {
+      console.warn("@ares/comics showNumber: number is required, skipping");
+      return null;
+    }
+    const safePages = Array.isArray(pages) ? pages : [];
     const div = createAndAddElement("div", `number_${number}`, style, root);
     div.innerHTML = "";
     setImportantStyle(div, "position", "relative");
 
     let zIndex = this.sceneBackgroundZIndex;
     const imgBack = createAndAddElement("img", null, cover?.style, div);
-    imgBack.src = cover?.src;
-    setImportantStyle(imgBack, "position", "absolute");
-    if (!imgBack.style.top && !imgBack.style.bottom) setImportantStyle(imgBack, "top", "0");
-    if (!imgBack.style.left && !imgBack.style.right) setImportantStyle(imgBack, "left", "0");
-    setImportantStyle(imgBack, "zIndex", `${zIndex}`);
-    if (!imgBack.style.width) setImportantStyle(imgBack, "width", "100%");
-    if (!imgBack.style.height) setImportantStyle(imgBack, "height", "100%");
-    if (!imgBack.style.objectFit) setImportantStyle(imgBack, "objectFit", "cover");
-    zIndex++;
+    if (createImage(imgBack, cover?.src, div, "showNumber:cover")) {
+      setImportantStyle(imgBack, "position", "absolute");
+      if (!imgBack.style.top && !imgBack.style.bottom) setImportantStyle(imgBack, "top", "0");
+      if (!imgBack.style.left && !imgBack.style.right) setImportantStyle(imgBack, "left", "0");
+      setImportantStyle(imgBack, "zIndex", `${zIndex}`);
+      if (!imgBack.style.width) setImportantStyle(imgBack, "width", "100%");
+      if (!imgBack.style.height) setImportantStyle(imgBack, "height", "100%");
+      if (!imgBack.style.objectFit) setImportantStyle(imgBack, "objectFit", "cover");
+      zIndex++;
+    }
 
     const imgLogo = createAndAddElement("img", null, logo?.style, div);
-    imgLogo.src = logo?.src;
-    imgLogo.alt = logo?.text;
-    setImportantStyle(imgLogo, "position", "absolute");
-    setImportantStyle(imgLogo, "zIndex", `${zIndex}`);
-    zIndex++;
+    if (createImage(imgLogo, logo?.src, div, "showNumber:logo")) {
+      imgLogo.alt = logo?.text;
+      setImportantStyle(imgLogo, "position", "absolute");
+      setImportantStyle(imgLogo, "zIndex", `${zIndex}`);
+      zIndex++;
+    }
 
     const imgTitle = createAndAddElement("img", null, title?.style, div);
-    imgTitle.src = title?.src;
-    imgTitle.alt = title?.text;
-    setImportantStyle(imgTitle, "position", "absolute");
-    if (!imgTitle.style.top && !imgTitle.style.bottom) setImportantStyle(imgTitle, "top", "0");
-    if (!imgTitle.style.left && !imgTitle.style.right) setImportantStyle(imgTitle, "left", "0");
-    setImportantStyle(imgTitle, "zIndex", `${zIndex}`);
-    if (!imgTitle.style.width) setImportantStyle(imgTitle, "width", "100%");
-    if (!imgTitle.style.height) setImportantStyle(imgTitle, "height", "100%");
-    zIndex++;
+    if (createImage(imgTitle, title?.src, div, "showNumber:title")) {
+      imgTitle.alt = title?.text;
+      setImportantStyle(imgTitle, "position", "absolute");
+      if (!imgTitle.style.top && !imgTitle.style.bottom) setImportantStyle(imgTitle, "top", "0");
+      if (!imgTitle.style.left && !imgTitle.style.right) setImportantStyle(imgTitle, "left", "0");
+      setImportantStyle(imgTitle, "zIndex", `${zIndex}`);
+      if (!imgTitle.style.width) setImportantStyle(imgTitle, "width", "100%");
+      if (!imgTitle.style.height) setImportantStyle(imgTitle, "height", "100%");
+      zIndex++;
+    }
 
     const numberDiv = createAndAddElement("div", null, null, div);
     numberDiv.innerHTML = number;
@@ -57,7 +87,7 @@ export class ComicsHTMLRenderer {
     setImportantStyle(numberDiv, "zIndex", `${zIndex}`);
     setImportantStyle(numberDiv, "height", "100%");
 
-    pages?.forEach((p, index) => {
+    safePages.forEach((p, index) => {
       this.showPage(p, index + 1, div);
     });
 
@@ -65,6 +95,7 @@ export class ComicsHTMLRenderer {
   }
 
   showPage(page, pgNumber, root) {
+    validateRoot(root, "showPage");
     const { layout, scenes } = page ?? {};
     const safeScenes = Array.isArray(scenes) ? scenes : [];
     const layoutId = `layout_${pgNumber}`;
@@ -86,15 +117,16 @@ export class ComicsHTMLRenderer {
       setImportantStyle(scene, "position", "relative");
 
       const img = createAndAddElement("img", null, imageConfig?.style, scene);
-      img.src = imageSrc;
-      if (imageConfig?.alt) img.alt = imageConfig.alt;
-      setImportantStyle(img, "position", "absolute");
-      setImportantStyle(img, "top", "0");
-      setImportantStyle(img, "left", "0");
-      setImportantStyle(img, "zIndex", `${sceneZIndex}`);
-      if (!img.style.width) setImportantStyle(img, "width", "100%");
-      if (!img.style.height) setImportantStyle(img, "height", "100%");
-      if (!img.style.objectFit) setImportantStyle(img, "objectFit", "cover");
+      if (createImage(img, imageSrc, scene, `showPage:${sceneId}`)) {
+        if (imageConfig?.alt) img.alt = imageConfig.alt;
+        setImportantStyle(img, "position", "absolute");
+        setImportantStyle(img, "top", "0");
+        setImportantStyle(img, "left", "0");
+        setImportantStyle(img, "zIndex", `${sceneZIndex}`);
+        if (!img.style.width) setImportantStyle(img, "width", "100%");
+        if (!img.style.height) setImportantStyle(img, "height", "100%");
+        if (!img.style.objectFit) setImportantStyle(img, "objectFit", "cover");
+      }
 
       s.characters?.forEach((c, cindex) => {
         const charIndex = cindex * this.sceneCharacterZIndex + sceneZIndex;

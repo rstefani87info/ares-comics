@@ -4,11 +4,20 @@
   "description": "Ares Comics engine",
   "main": "index.js",
   "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./ai": "./ai/index.js",
+    "./ai/DialogueGenerator": "./ai/DialogueGenerator.js"
+  },
+  "peerDependencies": {
+    "@ares/web-ui": "workspace:^"
+  },
   "dependencies": {
+    "@ares/ai-3rd-party": "workspace:^",
     "@ares/web-ui": "workspace:^"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test __tests__/smoke.test.js"
   },
   "author": "Roberto Stefani",
   "license": "MIT",

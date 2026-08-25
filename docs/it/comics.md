@@ -2,35 +2,44 @@
 
 ## Scopo
 
-`@ares/comics` espone un piccolo set di classi per renderizzare una struttura “comics” (numero → pagine → scene) su HTML tramite creazione di elementi DOM (`div`, `img`) e applicazione di style inline.
+`@ares/comics` fornisce un renderer HTML minimale per contenuti strutturati come fumetto:
 
-Il renderer è pensato per uso web (browser o ambienti con DOM/JSDOM) e dipende dalle utility di `@ares/web-ui` per:
+- numero
+- pagina
+- scena
+- personaggi
+- didascalie
+- dialoghi
 
-- creazione e append degli elementi (`createAndAddElement`)
-- applicazione di style con priorità `!important` (`setImportantStyle`)
-- normalizzazione di stringhe per `id` DOM (`makeSafeDomId`)
+Il modulo e' pensato per ambienti web e lavora direttamente sul DOM. Non estende il runtime aReS tramite `aReS.include(...)`, non registra servizi, e non legge configurazioni applicative da `appSetup`.
+
+Le dipendenze operative reali sono le utility di `@ares/web-ui`, usate per:
+
+- creare e appendere elementi DOM
+- applicare stili inline con priorita' `!important`
+- derivare identificativi DOM sicuri
 
 ## Installazione
 
-Nel monorepo aReS (Yarn workspaces):
+Nel monorepo aReS:
 
 ```bash
 yarn add @ares/comics
 ```
 
-Oppure in una workspace specifica:
+In una workspace specifica:
 
 ```bash
 yarn workspace <app> add @ares/comics
 ```
 
-Dipendenze:
+Dipendenze runtime:
 
-- `@ares/web-ui` (workspace)
+- `@ares/web-ui`
 
 ## Quickstart
 
-Esempio minimale (browser) per renderizzare un “numero” con una pagina e una scena.
+Esempio minimale di rendering di un numero con una pagina e una scena:
 
 ```js
 import { Comics } from "@ares/comics";
@@ -39,22 +48,52 @@ const root = document.getElementById("app");
 
 const pages = [
   {
-    layout: { width: "100%", height: "100vh" },
+    layout: {
+      width: "100%",
+      height: "100vh",
+    },
     scenes: [
       {
-        image: "/assets/scene-1.png",
-        style: { width: "100%", height: "100%" },
+        image: {
+          src: "/assets/scene-1.png",
+          style: {
+            width: "100%",
+            height: "100%",
+          },
+        },
+        style: {
+          width: "100%",
+          height: "100%",
+        },
         characters: [
-          { name: "Hero", style: { position: "absolute", left: "10%", top: "70%" } },
+          {
+            name: "Hero",
+            style: {
+              position: "absolute",
+              left: "10%",
+              top: "70%",
+            },
+          },
         ],
         captions: [
-          { text: "Cap. 1", style: { position: "absolute", left: "12px", top: "12px" } },
+          {
+            text: "Capitolo 1",
+            style: {
+              position: "absolute",
+              left: "12px",
+              top: "12px",
+            },
+          },
         ],
         dialogues: [
           {
             text: "Ciao!",
             mode: "speech",
-            style: { position: "absolute", left: "30%", top: "55%" },
+            style: {
+              position: "absolute",
+              left: "30%",
+              top: "55%",
+            },
           },
         ],
       },
@@ -64,10 +103,24 @@ const pages = [
 
 Comics.showNumber(
   1,
-  { src: "/assets/logo.png", text: "Logo", style: { top: "12px", left: "12px", width: "160px" } },
-  { src: "/assets/title.png", text: "Titolo", style: { top: "0", left: "0", width: "100%" } },
-  { src: "/assets/cover.png", style: { width: "100%", height: "100%" } },
-  { width: "100%", height: "100vh" },
+  {
+    src: "/assets/logo.png",
+    text: "Logo",
+    style: { top: "12px", left: "12px", width: "160px" },
+  },
+  {
+    src: "/assets/title.png",
+    text: "Titolo",
+    style: { top: "0", left: "0", width: "100%" },
+  },
+  {
+    src: "/assets/cover.png",
+    style: { width: "100%", height: "100%" },
+  },
+  {
+    width: "100%",
+    height: "100vh",
+  },
   root,
   pages,
 );
@@ -75,98 +128,175 @@ Comics.showNumber(
 
 Note operative:
 
-- `root` deve essere un `Element` DOM reale (il renderer usa `parent.ownerDocument`).
-- gli style sono oggetti “inline style” (chiavi come `width`, `height`, `left`, `top`, ecc.).
+- `root` deve essere un elemento DOM reale.
+- il renderer crea `div` e `img` e applica stili inline.
+- `pages` e `scenes` sono trattati come collezioni opzionali; in assenza di array validi il rendering degrada in modo parziale.
 
 ## API pubbliche (exports)
 
-Entrypoint: `index.js`
+Entrypoint pubblico stabile:
+
+- `index.js`
+
+Export root:
+
+```js
+import { Comics, ComicsHTMLRenderer, ComicsProject } from "@ares/comics";
+```
+
+Il modulo non dichiara subpath pubblici aggiuntivi in `package.json`.
 
 ### `ComicsHTMLRenderer`
 
-Renderer HTML “basso livello”.
+Renderer HTML di basso livello.
+
+Metodi pubblici:
+
+- `showNumber(number, logo, title, cover, style, root, pages)`
+- `showPage(page, pgNumber, root)`
+
+Comportamento:
+
+- `showNumber(...)` crea un contenitore del numero, aggiunge cover, logo, title e renderizza tutte le pagine passate in input.
+- `showPage(...)` crea il layout della pagina e renderizza ogni scena come contenitore con immagine, personaggi, didascalie e dialoghi.
+- `showPage(...)` evita di creare una scena duplicata se nel layout esiste gia' un `div` con lo stesso `id`.
+
+Shape dati supportati, dedotti dal contract implementato:
+
+### Modello `logo` / `title` / `cover`
 
 ```js
-import { ComicsHTMLRenderer } from "@ares/comics";
+{
+  src: string,
+  text?: string,
+  style?: object
+}
 ```
 
-Metodi:
+Note:
 
-- `showNumber(number, logo, title, cover, style, root, pages) -> HTMLDivElement`
-- `showPage(page, pgNumber, root) -> HTMLDivElement`
+- `text` viene usato come `alt` per `logo` e `title`.
+- `cover` usa `src` e `style`; non imposta `alt`.
 
-Modello dati atteso (shape indicativa, dedotta dall’implementazione):
+### Modello `page`
 
-- `logo`, `title`, `cover`: oggetti con
-  - `src` (string): URL immagine
-  - `text` (string, opzionale): usato come `alt` (logo/title)
-  - `style` (object, opzionale): inline style applicato all’elemento `img`
-- `page`:
-  - `layout` (object, opzionale): inline style applicato al contenitore della pagina
-  - `scenes` (array):
-    - `image` (string | { src: string }): asset immagine della scena
-    - `style` (object, opzionale): inline style per il contenitore scena
-    - `characters` (array, opzionale): `{ name, style }`
-    - `captions` (array, opzionale): `{ text, style }`
-    - `dialogues` (array, opzionale): `{ text, style, mode? }` dove `mode` viene aggiunto come classe CSS
+```js
+{
+  layout?: object,
+  scenes?: Scene[]
+}
+```
+
+### Modello `scene`
+
+```js
+{
+  image?: string | {
+    src: string,
+    alt?: string,
+    style?: object
+  },
+  style?: object,
+  characters?: Array<{ name?: string, style?: object }>,
+  captions?: Array<{ text?: string, style?: object }>,
+  dialogues?: Array<{ text?: string, mode?: string, style?: object }>
+}
+```
+
+Note:
+
+- se `image` e' una stringa, viene trattata come `src`.
+- se `dialogues[].mode` e' valorizzato, viene aggiunto come classe CSS al contenitore del dialogo.
+- gli `id` delle scene vengono derivati dall'immagine o dall'indice, tramite `makeSafeDomId(...)`.
 
 ### `ComicsProject`
 
-Factory per un contenitore “progetto” estendibile tramite callback (create/update/delete) e renderer iniettabile.
+Factory per un contenitore dominio/rendering estendibile tramite callback.
 
-```js
-import { ComicsProject } from "@ares/comics";
-```
+API pubblica:
 
-API:
+- `ComicsProject.init(options)`
 
-- `ComicsProject.init(options) -> ComicsProjectLike`
+`options` supporta:
 
-`options` supporta (tutte opzionali, se non diversamente specificato):
-
-- `id`, `name`, `description`, `contextualInfo`, `characters`, `history` (dati dominio)
+- `id`
+- `name`
+- `description`
+- `contextualInfo`
+- `characters`
+- `history`
+- `renderer`
 - callback lifecycle:
   - `onCreate(id, name, description, contextualInfo, characters, history)`
-  - `onUpdate(name, description, contextualInfo, characters, history)`
-  - `onDelete()`
+  - `onUpdate(...args)`
+  - `onDelete(...args)`
   - `onNumberCreate(project, number, logo, title, cover, style, root, pages, description, contextualInfo, characters, history)`
   - `onNumberUpdate(project, number, logo, title, cover, style, root, pages, description, contextualInfo, characters, history)`
   - `onNumberDelete(project, number)`
-  - `onPageCreate(project, pgNumber, logo, title, cover, style, root, pages)`
-  - `onPageUpdate(project, pgNumber, logo, title, cover, style, root, pages)`
-  - `onPageDelete(project, pgNumber)`
-- `renderer` (opzionale): istanza renderer, default: renderer globale di `Comics`
+  - `onPageCreate(project, pageNumber, logo, title, cover, style, root, pages, page)`
+  - `onPageUpdate(project, pageNumber, logo, title, cover, style, root, pages, page)`
+  - `onPageDelete(project, pageNumber)`
+
+L'oggetto restituito da `init(...)` viene portato sul prototype di `ComicsProject` e arricchito con:
+
+- `renderer`
+- `numbers`
+- `pages`
+- `createNumber(...)`
+- `updateNumber(...)`
+- `deleteNumber(...)`
+- `createPage(...)`
+- `updatePage(...)`
+- `deletePage(...)`
+- `update(...)`
+- `delete(...)`
+
+Nota di compatibilita':
+
+- il contract esposto e' documentato per come appare nell'entrypoint attuale; alcune parti dell'implementazione richiedono hardening runtime prima di poter essere considerate pienamente stabili in produzione.
 
 ### `Comics`
 
-Facade statica con renderer condiviso.
+Facade statica del modulo.
 
-```js
-import { Comics } from "@ares/comics";
-```
+API pubblica:
 
-API:
-
+- `Comics.renderer`
 - `Comics.showNumber(number, logo, title, cover, style, root, pages)`
 - `Comics.showPage(page, pgNumber, root)`
-- `Comics.initComicsContainer(options)` (wrapper su `ComicsProject.init(...)`)
+- `Comics.initComicsContainer(options)`
+
+`Comics.initComicsContainer(...)` e' un wrapper su `ComicsProject.init(...)` che usa il renderer condiviso di modulo quando non ne viene fornito uno esplicito.
 
 ## Configurazione (appSetup / config / policies)
 
-Il modulo non legge configurazioni da `aReS.appSetup` e non usa `policies`.
+Il modulo non legge chiavi da `appSetup.config` e non usa `appSetup.policies`.
+
+Non sono presenti fallback legacy da documentare.
 
 ## Test
 
-Comando standard:
+Comando consigliato:
 
 ```bash
 yarn workspace @ares/comics test
 ```
 
-Nota: allo stato attuale lo script `test` del package è un placeholder e termina con errore.
+Stato attuale:
 
-## Compatibilità / Note
+- suite di smoke test con JSDOM (`__tests__/smoke.test.js`)
+- 23 test che coprono: validazione input, rendering numeri/pagine/scene, personaggi, didascalie, dialoghi, idempotenza, facade statica
+- il package espone lo script `test` con `node --test __tests__/smoke.test.js`
 
-- Il renderer richiede un ambiente con DOM (browser o JSDOM).
-- Gli style vengono applicati come inline style; alcune proprietà vengono sovrascritte con priorità `!important` (`position`, `zIndex`, `top/left`, `height`).
+## Note
 
+Compatibilita':
+
+- richiede un ambiente con DOM disponibile
+- e' adatto a browser o ambienti di test con JSDOM
+
+Validazione runtime:
+
+- `root` deve avere `ownerDocument`; in assenza viene lanciato `TypeError`
+- `pages` e `scenes` sono trattati come array opzionali; in assenza di array validi il rendering degrada in modo parziale
+- le immagini con `src` mancante o vuoto vengono scartate con `console.warn`

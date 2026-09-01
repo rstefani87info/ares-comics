@@ -1,0 +1,152 @@
+{
+  "scene": {
+    "location": "Location: {value}",
+    "time": "Time: {value}",
+    "lighting": "Lighting: {value}",
+    "description": "Context: {value}",
+    "mood": "Mood: {value}"
+  },
+  "camera": {
+    "shot": {
+      "extreme-close-up": "extreme close-up",
+      "close-up": "close-up",
+      "medium-close-up": "medium close-up",
+      "medium": "medium shot",
+      "medium-long": "medium long shot",
+      "long": "long shot",
+      "extreme-long": "extreme long shot"
+    },
+    "angle": {
+      "eye-level": "eye-level angle",
+      "low": "low angle",
+      "high": "high angle",
+      "dutch": "Dutch angle",
+      "bird-eye": "bird's eye view",
+      "worm-eye": "worm's eye view",
+      "overhead": "overhead shot"
+    },
+    "zoom": {
+      "wide": "wide angle",
+      "normal": "normal view",
+      "telephoto": "telephoto lens",
+      "macro": "macro"
+    }
+  },
+  "character": {
+    "emotion": {
+      "neutral": "neutral expression",
+      "happy": "happy smile",
+      "sad": "sadness",
+      "angry": "anger",
+      "fearful": "fear",
+      "surprised": "surprise",
+      "disgusted": "disgust",
+      "cunning": "cunning",
+      "tender": "tenderness",
+      "shouting": "shouting",
+      "whispering": "whispering",
+      "crying": "crying",
+      "laughing": "laughing",
+      "suspicious": "suspicious",
+      "serious": "serious",
+      "determined": "determined",
+      "exhausted": "exhausted"
+    },
+    "pose": {
+      "standing-neutral": "standing, neutral pose",
+      "walking": "walking",
+      "running": "running",
+      "sitting": "sitting",
+      "fighting": "fighting stance",
+      "reaching": "reaching out",
+      "looking-around": "looking around",
+      "pointing": "pointing",
+      "crossed-arms": "arms crossed",
+      "hands-on-hips": "hands on hips"
+    },
+    "build": {
+      "athletic": "athletic build",
+      "slim": "slim build",
+      "muscular": "muscular build",
+      "heavy": "heavy build",
+      "thin": "thin build"
+    },
+    "contextualSigns": {
+      "scar": "visible scar",
+      "wound": "wound",
+      "tear": "tears",
+      "sweat": "sweat drops",
+      "dirt": "dirty",
+      "blood": "blood stains",
+      "rain": "rain soaked",
+      "dust": "dust covered"
+    }
+  },
+  "background": {
+    "type": {
+      "image": "image background",
+      "solid": "solid color background",
+      "gradient": "gradient background",
+      "generated": "generated background"
+    },
+    "direction": {
+      "north": "facing north",
+      "south": "facing south",
+      "east": "facing east",
+      "west": "facing west",
+      "northeast": "facing northeast",
+      "northwest": "facing northwest",
+      "southeast": "facing southeast",
+      "southwest": "facing southwest"
+    }
+  },
+  "foreground": {
+    "placement": {
+      "behind": "positioned behind subject",
+      "front": "positioned in front of subject",
+      "overlay": "overlaid on subject"
+    },
+    "type": {
+      "image": "visual object",
+      "vegetation": "vegetation",
+      "crowd": "crowd",
+      "prop": "scene prop",
+      "effect": "visual effect"
+    }
+  },
+  "dialogue": {
+    "mode": {
+      "normal": "normal dialogue",
+      "thought": "thought bubble",
+      "shout": "shouting",
+      "whisper": "whisper",
+      "narrator": "narrator"
+    }
+  },
+  "framing": {
+    "primo-piano-facciale": "extreme close-up on face",
+    "primo-piano-sguardo": "close-up on eyes",
+    "primo-piano-bocca": "close-up on mouth",
+    "primo-piano": "close-up",
+    "mezzo-piano": "medium close-up",
+    "piano-figura-intero": "full body shot",
+    "piano-figura-mezzo": "medium shot",
+    "piano-figura-totale": "wide full body",
+    "contro-piano": "low angle shot",
+    "profilo": "profile view",
+    "dorsale": "from behind",
+    "di-spalle": "over the shoulder",
+    "dall-alto": "high angle",
+    "dal-basso": "low angle"
+  },
+  "visualEffect": {
+    "gradient": "gradient effect",
+    "atmosphere": "atmosphere effect",
+    "vignette": "vignette effect",
+    "blur": "blur effect"
+  },
+  "position": {
+    "absolute": "absolute positioning",
+    "relative": "relative positioning"
+  }
+}

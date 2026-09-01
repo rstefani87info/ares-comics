@@ -1,0 +1,152 @@
+{
+  "scene": {
+    "location": "Luogo: {value}",
+    "time": "Momento: {value}",
+    "lighting": "Illuminazione: {value}",
+    "description": "Contesto: {value}",
+    "mood": "Atmosfera: {value}"
+  },
+  "camera": {
+    "shot": {
+      "extreme-close-up": "primissimo piano",
+      "close-up": "primo piano",
+      "medium-close-up": "mezzo primo piano",
+      "medium": "piano medio",
+      "medium-long": "piano americano",
+      "long": "piano lungo",
+      "extreme-long": "piano lunghissimo"
+    },
+    "angle": {
+      "eye-level": "angolazione eye-level",
+      "low": "contro-piano",
+      "high": "sopra-angolato",
+      "dutch": "angolo olandese",
+      "bird-eye": "volo d'uccello",
+      "worm-eye": "vista da verme",
+      "overhead": "dall'alto"
+    },
+    "zoom": {
+      "wide": "ampia visuale",
+      "normal": "visuale normale",
+      "telephoto": "obiettivo tele",
+      "macro": "macro"
+    }
+  },
+  "character": {
+    "emotion": {
+      "neutral": "espressione neutra",
+      "happy": "sorriso felice",
+      "sad": "tristezza",
+      "angry": "rabbia",
+      "fearful": "paura",
+      "surprised": "sorpresa",
+      "disgusted": "disgusto",
+      "cunning": "malizia",
+      "tender": "tenerezza",
+      "shouting": "urla",
+      "whispering": "sussurro",
+      "crying": "pianto",
+      "laughing": "risata",
+      "suspicious": "sospetto",
+      "serious": "serietà",
+      "determined": "determinazione",
+      "exhausted": "esaurimento"
+    },
+    "pose": {
+      "standing-neutral": "in piedi, posa neutra",
+      "walking": "camminando",
+      "running": "correndo",
+      "sitting": "seduto",
+      "fighting": "in combattimento",
+      "reaching": "che raggiunge",
+      "looking-around": "che guarda intorno",
+      "pointing": "che indica",
+      "crossed-arms": "braccia incrociate",
+      "hands-on-hips": "mani sui fianchi"
+    },
+    "build": {
+      "athletic": " corporatura atletica",
+      "slim": " corporatura snella",
+      "muscular": " corporatura muscolare",
+      "heavy": " corporatura massiccia",
+      "thin": " corporatura minuta"
+    },
+    "contextualSigns": {
+      "scar": "con cicatrice visibile",
+      "wound": "con ferita",
+      "tear": "con lacrime",
+      "sweat": "con gocce di sudore",
+      "dirt": "sporco",
+      "blood": "con macchie di sangue",
+      "rain": "bagnato dalla pioggia",
+      "dust": "coperto di polvere"
+    }
+  },
+  "background": {
+    "type": {
+      "image": "sfondo con immagine",
+      "solid": "sfondo monocromatico",
+      "gradient": "sfondo con gradiente",
+      "generated": "sfondo generato"
+    },
+    "direction": {
+      "north": "verso nord",
+      "south": "verso sud",
+      "east": "verso est",
+      "west": "verso ovest",
+      "northeast": "verso nord-est",
+      "northwest": "verso nord-ovest",
+      "southeast": "verso sud-est",
+      "southwest": "verso sud-ovest"
+    }
+  },
+  "foreground": {
+    "placement": {
+      "behind": "posizionato dietro il soggetto",
+      "front": "posizionato davanti al soggetto",
+      "overlay": "sovraimpresso al soggetto"
+    },
+    "type": {
+      "image": "oggetto visivo",
+      "vegetation": "vegetazione",
+      "crowd": "folla",
+      "prop": "oggetto di scena",
+      "effect": "effetto visivo"
+    }
+  },
+  "dialogue": {
+    "mode": {
+      "normal": "dialogo normale",
+      "thought": "pensiero",
+      "shout": "urla",
+      "whisper": "sussurro",
+      "narrator": "narratore"
+    }
+  },
+  "framing": {
+    "primo-piano-facciale": "primissimo piano sul viso",
+    "primo-piano-sguardo": "primo piano sullo sguardo",
+    "primo-piano-bocca": "primo piano sulla bocca",
+    "primo-piano": "primo piano",
+    "mezzo-piano": "mezzo piano",
+    "piano-figura-intero": "figura intera",
+    "piano-figura-mezzo": "mezza figura",
+    "piano-figura-totale": "figura totale",
+    "contro-piano": "contro-piano",
+    "profilo": "profilo",
+    "dorsale": "vista di schiena",
+    "di-spalle": "di spalle",
+    "dall-alto": "dall'alto",
+    "dal-basso": "dal basso"
+  },
+  "visualEffect": {
+    "gradient": "effetto gradiente",
+    "atmosphere": "effetto atmosfera",
+    "vignette": "effetto vignetta",
+    "blur": "effetto sfocatura"
+  },
+  "position": {
+    "absolute": "posizionamento assoluto",
+    "relative": "posizionamento relativo"
+  }
+}

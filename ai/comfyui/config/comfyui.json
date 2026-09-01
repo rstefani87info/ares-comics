@@ -1,0 +1,41 @@
+{
+  "enabled": true,
+  "host": "127.0.0.1",
+  "port": 8188,
+  "baseUrl": "http://127.0.0.1:8188",
+  "clientId": "comic-generator",
+  "timeout": 600000,
+  "pollInterval": 2000,
+  "maxRetries": 3,
+  "workflow": {
+    "default": "panel-basic",
+    "faceid": "panel-faceid",
+    "ipadapter": "panel-ipadapter",
+    "multiCharacter": "panel-multi-character"
+  },
+  "generation": {
+    "width": 1024,
+    "height": 1024,
+    "steps": 25,
+    "cfg": 6.5,
+    "sampler": "euler",
+    "scheduler": "normal"
+  },
+  "characterConsistency": {
+    "enabled": true,
+    "faceId": true,
+    "ipAdapter": true,
+    "faceIdWeight": 0.85,
+    "ipAdapterWeight": 0.75
+  },
+  "cache": {
+    "enabled": true,
+    "dir": "generated/.cache"
+  },
+  "queue": {
+    "concurrency": 1
+  },
+  "outputDir": "generated",
+  "promptDir": "prompts",
+  "seedMode": "derived"
+}

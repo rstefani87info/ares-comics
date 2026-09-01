@@ -1,0 +1,27 @@
+{
+  "id": "noir",
+  "name": "Noir Style",
+  "positive": [
+    "noir comic book illustration",
+    "high contrast black and white",
+    "dramatic shadows",
+    "film noir style",
+    "clean line art"
+  ],
+  "negative": [
+    "text",
+    "speech bubbles",
+    "color",
+    "watermark",
+    "logo",
+    "extra fingers",
+    "deformed hands",
+    "bad anatomy"
+  ],
+  "generation": {
+    "width": 1024,
+    "height": 1024,
+    "steps": 30,
+    "cfg": 7.0
+  }
+}

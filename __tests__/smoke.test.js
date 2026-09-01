@@ -34,6 +34,17 @@ describe("ComicsHTMLRenderer", () => {
       assert.equal(coverImg.style.position, "absolute");
     });
 
+    it("sets alt to empty string when logo has no text", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const logo = { src: "logo.png" };
+      const result = renderer.showNumber(1, logo, null, null, null, root, []);
+      const imgs = result.querySelectorAll("img");
+      const logoImg = Array.from(imgs).find((i) => i.src.includes("logo.png"));
+      assert.ok(logoImg, "logo image should exist");
+      assert.equal(logoImg.alt, "", "alt should be empty string, not undefined");
+    });
+
     it("skips cover image when src is missing", () => {
       const renderer = new ComicsHTMLRenderer();
       const root = createRoot();
@@ -107,7 +118,7 @@ describe("ComicsHTMLRenderer", () => {
       const result = renderer.showPage(page, 1, root);
       const charDiv = result.querySelector("div[id$='_character_0']");
       assert.ok(charDiv, "character div should exist");
-      assert.equal(charDiv.innerHTML, "Hero");
+      assert.equal(charDiv.textContent, "Hero");
     });
 
     it("renders captions", () => {
@@ -124,7 +135,7 @@ describe("ComicsHTMLRenderer", () => {
       const result = renderer.showPage(page, 1, root);
       const captionDiv = result.querySelector("div[id$='_caption_0']");
       assert.ok(captionDiv, "caption div should exist");
-      assert.equal(captionDiv.innerHTML, "Meanwhile...");
+      assert.equal(captionDiv.textContent, "Meanwhile...");
     });
 
     it("renders dialogues with mode class", () => {
@@ -141,7 +152,7 @@ describe("ComicsHTMLRenderer", () => {
       const result = renderer.showPage(page, 1, root);
       const dialogueDiv = result.querySelector("div[id$='_dialogue_0']");
       assert.ok(dialogueDiv, "dialogue div should exist");
-      assert.equal(dialogueDiv.innerHTML, "Hello!");
+      assert.equal(dialogueDiv.textContent, "Hello!");
       assert.ok(dialogueDiv.classList.contains("shout"));
     });
 
@@ -155,6 +166,177 @@ describe("ComicsHTMLRenderer", () => {
       const img = scene.querySelector("img");
       assert.ok(img, "img element should still be created");
       assert.equal(img.src, "", "img src should be empty");
+    });
+
+    it("renders foreground elements with src", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            foreground: [
+              { src: "fg.png", description: "fence", style: { width: "100%" } },
+            ],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const fgDiv = result.querySelector("div[id$='_fg_0']");
+      assert.ok(fgDiv, "foreground div should exist");
+      const fgImg = fgDiv.querySelector("img");
+      assert.ok(fgImg, "foreground image should exist");
+      assert.ok(fgImg.src.includes("fg.png"));
+    });
+
+    it("renders foreground description text when no src", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            foreground: [{ description: "misty fog" }],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const fgDiv = result.querySelector("div[id$='_fg_0']");
+      assert.ok(fgDiv, "foreground div should exist");
+      assert.equal(fgDiv.textContent, "misty fog");
+    });
+
+    it("renders characters with src as img", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            characters: [
+              { name: "Hero", src: "hero.png", characterId: "hero_01", style: {} },
+            ],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const charDiv = result.querySelector("div[id$='_character_0']");
+      assert.ok(charDiv, "character div should exist");
+      const charImg = charDiv.querySelector("img");
+      assert.ok(charImg, "character image should exist");
+      assert.ok(charImg.src.includes("hero.png"));
+      assert.equal(charDiv.dataset.characterId, "hero_01");
+    });
+
+    it("renders visualEffects gradient", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            visualEffects: [
+              {
+                type: "gradient",
+                config: {
+                  direction: "to bottom",
+                  stops: [
+                    ["rgba(0,0,0,0)", 0],
+                    ["rgba(0,0,0,0.8)", 1],
+                  ],
+                },
+                style: { zIndex: 100 },
+              },
+            ],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const vfxDiv = result.querySelector("div[id$='_vfx_0']");
+      assert.ok(vfxDiv, "vfx div should exist");
+      assert.ok(vfxDiv.style.background.includes("linear-gradient"), "should have gradient background");
+    });
+
+    it("renders visualEffects atmosphere", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            visualEffects: [
+              { type: "atmosphere", config: { color: "red" }, intensity: 0.7 },
+            ],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const vfxDiv = result.querySelector("div[id$='_vfx_0']");
+      assert.ok(vfxDiv, "vfx div should exist");
+      assert.equal(vfxDiv.style.opacity, "0.7");
+    });
+
+    it("renders visualEffects blur", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            visualEffects: [{ type: "blur", config: { radius: 8 } }],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const vfxDiv = result.querySelector("div[id$='_vfx_0']");
+      assert.ok(vfxDiv, "vfx div should exist");
+    });
+
+    it("renders visualEffects vignette", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            visualEffects: [
+              { type: "vignette", config: { color: "rgba(0,0,0,0.6)", radius: "60%" } },
+            ],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const vfxDiv = result.querySelector("div[id$='_vfx_0']");
+      assert.ok(vfxDiv, "vfx div should exist");
+      assert.ok(vfxDiv.style.background.includes("radial-gradient"), "should have radial-gradient for vignette");
+      assert.ok(vfxDiv.style.background.includes("60%"), "should use configured radius");
+    });
+
+    it("renders dialogue with emotions/framing/poseHints dataset", () => {
+      const renderer = new ComicsHTMLRenderer();
+      const root = createRoot();
+      const page = {
+        scenes: [
+          {
+            image: "scene1.png",
+            dialogues: [
+              {
+                text: "No!",
+                mode: "shout",
+                emotions: [["anger", 0.9]],
+                framing: "close_up",
+                poseHints: { headTilt: "up" },
+              },
+            ],
+          },
+        ],
+      };
+      const result = renderer.showPage(page, 1, root);
+      const div = result.querySelector("div[id$='_dialogue_0']");
+      assert.ok(div, "dialogue div should exist");
+      assert.equal(div.dataset.emotions, JSON.stringify([["anger", 0.9]]));
+      assert.equal(div.dataset.framing, JSON.stringify("close_up"));
+      assert.equal(div.dataset.poseHints, JSON.stringify({ headTilt: "up" }));
     });
 
     it("does not duplicate scenes with same id", () => {

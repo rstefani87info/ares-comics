@@ -450,18 +450,18 @@ class CharacterEmotionService {
 
 ### 6.2 Checklist di chiusura del task (criteri di accettazione)
 
-- [ ] Server startabile con `node comics/server/index.js` usando `aReS.include(comicsServerModule)`
-- [ ] Tutti gli endpoint rispondono con status coerenti (200/201/400/404/409/500)
-- [ ] Validazione payload: payload sbagliato → 400 con `{ errors: [...] }`
-- [ ] Lock ottimistico: 2 patch concorrenti con stessa version → 1 vince 1 fallisce 409
-- [ ] HTML generato ha `data-endpoint` e classi corrette per TUTTE le risorse di 1 pagina di test
-- [ ] Menu contestuale appare su right-click di almeno 3 tipologie (balloon, caption, character image)
-- [ ] AI modale → 3 varianti → scelta → patch → optimistic + refresh funziona end-to-end
-- [ ] Modificatore posizione: cambia z-index e top/left e salva correttamente in JSON
-- [ ] Modificatore gradiente: produce `visualEffects[].config.stops` validi e HTML con `pointer-events:none`
-- [ ] Modificatore atmosfera: blueprint preset salvato correttamente + intensità
-- [ ] Modificatore emozione: ritorno 3 varianti (mock va bene) e PATCH successo
-- [ ] `yarn workspace @ares/comics test` verde
+- [ ] 1. Server startabile con `node comics/server/index.js` usando `aReS.include(comicsServerModule)`
+- [ ] 2. Tutti gli endpoint rispondono con status coerenti (200/201/400/404/409/500)
+- [ ] 3. Validazione payload: payload sbagliato → 400 con `{ errors: [...] }`
+- [ ] 4. Lock ottimistico: 2 patch concorrenti con stessa version → 1 vince 1 fallisce 409
+- [ ] 5. HTML generato ha `data-endpoint` e classi corrette per TUTTE le risorse di 1 pagina di test
+- [ ] 6. Menu contestuale appare su right-click di almeno 3 tipologie (balloon, caption, character image)
+- [ ] 7. AI modale → 3 varianti → scelta → patch → optimistic + refresh funziona end-to-end
+- [ ] 8. Modificatore posizione: cambia z-index e top/left e salva correttamente in JSON
+- [ ] 9. Modificatore gradiente: produce `visualEffects[].config.stops` validi e HTML con `pointer-events:none`
+- [ ] 10. Modificatore atmosfera: blueprint preset salvato correttamente + intensità
+- [ ] 11. Modificatore emozione: ritorno 3 varianti (mock va bene) e PATCH successo
+- [ ] 12. `yarn workspace @ares/comics test` verde
 
 ---
 

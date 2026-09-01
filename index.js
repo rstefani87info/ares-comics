@@ -19,7 +19,7 @@ function isNonEmptyString(v) {
   return typeof v === "string" && v.length > 0;
 }
 
-function createImage(img, src, parent, context) {
+function createImage(img, src, context) {
   if (!isNonEmptyString(src)) {
     console.warn(`@ares/comics ${context}: missing image src, skipping image creation`);
     return null;
@@ -32,7 +32,34 @@ export class ComicsHTMLRenderer {
   constructor() {
     this.sceneBackgroundZIndex = 1000;
     this.sceneCharacterZIndex = 100;
-    this.sceneTextZIndex = 100;
+    this.sceneTextZIndex = 200;
+  }
+
+  static extractPositionFromElement(element) {
+    if (!element) return null;
+    const style = element.style;
+    return {
+      top: style.top || null,
+      left: style.left || null,
+      right: style.right || null,
+      bottom: style.bottom || null,
+      width: style.width || null,
+      height: style.height || null,
+      zIndex: style.zIndex || null,
+      opacity: style.opacity || null,
+      transform: style.transform || null,
+      position: style.position || null,
+    };
+  }
+
+  static extractResourceData(element) {
+    if (!element) return null;
+    const pos = ComicsHTMLRenderer.extractPositionFromElement(element);
+    return {
+      position: pos,
+      dataset: { ...element.dataset },
+      classes: Array.from(element.classList),
+    };
   }
 
   showNumber(number, logo, title, cover, style, root, pages) {
@@ -48,7 +75,7 @@ export class ComicsHTMLRenderer {
 
     let zIndex = this.sceneBackgroundZIndex;
     const imgBack = createAndAddElement("img", null, cover?.style, div);
-    if (createImage(imgBack, cover?.src, div, "showNumber:cover")) {
+    if (createImage(imgBack, cover?.src, "showNumber:cover")) {
       setImportantStyle(imgBack, "position", "absolute");
       if (!imgBack.style.top && !imgBack.style.bottom) setImportantStyle(imgBack, "top", "0");
       if (!imgBack.style.left && !imgBack.style.right) setImportantStyle(imgBack, "left", "0");
@@ -60,16 +87,16 @@ export class ComicsHTMLRenderer {
     }
 
     const imgLogo = createAndAddElement("img", null, logo?.style, div);
-    if (createImage(imgLogo, logo?.src, div, "showNumber:logo")) {
-      imgLogo.alt = logo?.text;
+    if (createImage(imgLogo, logo?.src, "showNumber:logo")) {
+      imgLogo.alt = logo?.text ?? "";
       setImportantStyle(imgLogo, "position", "absolute");
       setImportantStyle(imgLogo, "zIndex", `${zIndex}`);
       zIndex++;
     }
 
     const imgTitle = createAndAddElement("img", null, title?.style, div);
-    if (createImage(imgTitle, title?.src, div, "showNumber:title")) {
-      imgTitle.alt = title?.text;
+    if (createImage(imgTitle, title?.src, "showNumber:title")) {
+      imgTitle.alt = title?.text ?? "";
       setImportantStyle(imgTitle, "position", "absolute");
       if (!imgTitle.style.top && !imgTitle.style.bottom) setImportantStyle(imgTitle, "top", "0");
       if (!imgTitle.style.left && !imgTitle.style.right) setImportantStyle(imgTitle, "left", "0");
@@ -80,7 +107,7 @@ export class ComicsHTMLRenderer {
     }
 
     const numberDiv = createAndAddElement("div", null, null, div);
-    numberDiv.innerHTML = number;
+    numberDiv.textContent = number;
     setImportantStyle(numberDiv, "position", "absolute");
     setImportantStyle(numberDiv, "top", "0");
     setImportantStyle(numberDiv, "left", "0");
@@ -117,7 +144,7 @@ export class ComicsHTMLRenderer {
       setImportantStyle(scene, "position", "relative");
 
       const img = createAndAddElement("img", null, imageConfig?.style, scene);
-      if (createImage(img, imageSrc, scene, `showPage:${sceneId}`)) {
+      if (createImage(img, imageSrc, `showPage:${sceneId}`)) {
         if (imageConfig?.alt) img.alt = imageConfig.alt;
         setImportantStyle(img, "position", "absolute");
         setImportantStyle(img, "top", "0");
@@ -128,20 +155,52 @@ export class ComicsHTMLRenderer {
         if (!img.style.objectFit) setImportantStyle(img, "objectFit", "cover");
       }
 
+      s.foreground?.forEach((fg, fgindex) => {
+        const fgZIndex = (fg.zIndex ?? 50) + sceneZIndex;
+        const fgDiv = createAndAddElement("div", `${sceneId}_fg_${fgindex}`, fg.style, scene);
+        setImportantStyle(fgDiv, "position", "absolute");
+        if (fg.style?.top) setImportantStyle(fgDiv, "top", fg.style.top);
+        if (fg.style?.left) setImportantStyle(fgDiv, "left", fg.style.left);
+        if (fg.style?.right) setImportantStyle(fgDiv, "right", fg.style.right);
+        if (fg.style?.bottom) setImportantStyle(fgDiv, "bottom", fg.style.bottom);
+        setImportantStyle(fgDiv, "zIndex", `${fgZIndex}`);
+        if (fg.src) {
+          const fgImg = createAndAddElement("img", null, null, fgDiv);
+          if (createImage(fgImg, fg.src, `showPage:${sceneId}_fg_${fgindex}`)) {
+            setImportantStyle(fgImg, "width", "100%");
+            setImportantStyle(fgImg, "height", "100%");
+            setImportantStyle(fgImg, "objectFit", "contain");
+          }
+        } else if (fg.description) {
+          fgDiv.textContent = fg.description;
+        }
+      });
+
       s.characters?.forEach((c, cindex) => {
-        const charIndex = cindex * this.sceneCharacterZIndex + sceneZIndex;
+        const charIndex = (c.style?.zIndex ?? cindex * this.sceneCharacterZIndex) + sceneZIndex;
         const div = createAndAddElement(
           "div",
           `${sceneId}_character_${cindex}`,
           c.style,
           scene,
         );
-        div.innerHTML = c.name;
+        if (c.src) {
+          const charImg = createAndAddElement("img", null, null, div);
+          if (createImage(charImg, c.src, `showPage:${sceneId}_character_${cindex}`)) {
+            setImportantStyle(charImg, "width", "100%");
+            setImportantStyle(charImg, "height", "100%");
+          }
+        } else {
+          div.textContent = c.name;
+        }
         setImportantStyle(div, "zIndex", `${charIndex}`);
+        if (c.emotion) div.dataset.emotion = c.emotion;
+        if (c.costume) div.dataset.costume = c.costume;
+        if (c.characterId) div.dataset.characterId = c.characterId;
       });
 
       s.captions?.forEach((c, cindex) => {
-        const captionIndex = cindex * this.sceneTextZIndex + sceneZIndex;
+        const captionIndex = (c.style?.zIndex ?? cindex * this.sceneTextZIndex) + sceneZIndex;
         const div = createAndAddElement(
           "div",
           `${sceneId}_caption_${cindex}`,
@@ -149,11 +208,11 @@ export class ComicsHTMLRenderer {
           scene,
         );
         setImportantStyle(div, "zIndex", `${captionIndex}`);
-        div.innerHTML = c.text;
+        div.textContent = c.text;
       });
 
       s.dialogues?.forEach((d, dindex) => {
-        const dialogueIndex = dindex * this.sceneTextZIndex + sceneZIndex;
+        const dialogueIndex = (d.style?.zIndex ?? dindex * this.sceneTextZIndex) + sceneZIndex;
         const div = createAndAddElement(
           "div",
           `${sceneId}_dialogue_${dindex}`,
@@ -161,8 +220,50 @@ export class ComicsHTMLRenderer {
           scene,
         );
         setImportantStyle(div, "zIndex", `${dialogueIndex}`);
-        div.innerHTML = d.text;
+        div.textContent = d.text;
         if (d.mode) div.classList.add(d.mode);
+        if (d.emotions) div.dataset.emotions = JSON.stringify(d.emotions);
+        if (d.framing) div.dataset.framing = JSON.stringify(d.framing);
+        if (d.poseHints) div.dataset.poseHints = JSON.stringify(d.poseHints);
+        if (d.characterId) div.dataset.characterId = d.characterId;
+      });
+
+      s.visualEffects?.forEach((vfx, vfxindex) => {
+        const vfxZIndex = (vfx.style?.zIndex ?? 500) + sceneZIndex;
+        const div = createAndAddElement(
+          "div",
+          `${sceneId}_vfx_${vfxindex}`,
+          null,
+          scene,
+        );
+        setImportantStyle(div, "position", "absolute");
+        setImportantStyle(div, "inset", "0");
+        setImportantStyle(div, "zIndex", `${vfxZIndex}`);
+        setImportantStyle(div, "pointerEvents", "none");
+
+        if (vfx.type === "gradient" && vfx.config?.stops) {
+          const stops = vfx.config.stops.map(([color, pct]) => `${color} ${pct * 100}%`).join(", ");
+          const dir = vfx.config.direction ?? "to bottom";
+          setImportantStyle(div, "background", `linear-gradient(${dir}, ${stops})`);
+        } else if (vfx.type === "atmosphere") {
+          const color = vfx.config?.color ?? "rgba(0,0,0,0.3)";
+          setImportantStyle(div, "background", color);
+          if (vfx.intensity != null) {
+            setImportantStyle(div, "opacity", String(vfx.intensity));
+          }
+        } else if (vfx.type === "blur") {
+          setImportantStyle(div, "backdropFilter", `blur(${vfx.config?.radius ?? 5}px)`);
+        } else if (vfx.type === "vignette") {
+          const color = vfx.config?.color ?? "rgba(0,0,0,0.6)";
+          const radius = vfx.config?.radius ?? "70%";
+          setImportantStyle(div, "background", `radial-gradient(ellipse at center, transparent ${radius}, ${color} 100%)`);
+        }
+
+        if (vfx.style) {
+          for (const [key, val] of Object.entries(vfx.style)) {
+            if (key !== "zIndex" && val != null) setImportantStyle(div, key, String(val));
+          }
+        }
       });
     });
 

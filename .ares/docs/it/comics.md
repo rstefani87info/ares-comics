@@ -36,6 +36,49 @@ yarn workspace <app> add @ares/comics
 Dipendenze runtime:
 
 - `@ares/web-ui`
+- `@ares/ai-3rd-party` - Generazione immagini (ComfyUI)
+- `@ares/story-character` - Gestione dati personaggio e generazione schede
+- `@ares/story-character-2d` - Schema identikit personaggio
+
+## Architettura
+
+### Generazione Immagini (spostato in `@ares/ai-3rd-party`)
+
+Il sistema generalizzato di generazione immagini basato su ComfyUI e' stato spostato in `@ares/ai-3rd-party/image-generation/comfyui`:
+
+```javascript
+import {
+  ComfyUIClient,
+  WorkflowBuilder,
+  MockImageProvider,
+  PanelPromptBuilder,
+  ScenePromptBuilder,
+  GenerationQueue,
+  GenerationCache,
+  PromptSerializer
+} from "@ares/ai-3rd-party/image-generation/comfyui";
+```
+
+Componenti specifici di comics rimangono in `@ares/comics/ai/comfyui`:
+- `ComfyUIHealth` - Diagnostica e auto-riparazione ComfyUI
+- `PanelGenerator` - Generazione ad alto livello pannelli/layer scena
+- `SceneSpecSchema`, `PanelSpecSchema`, `DialogueEmotionSchema` - Schema di validazione specifici comics
+
+### Sistema Personaggi (spostato in `@ares/story-character`)
+
+Gestione reference personaggio e generazione schede:
+
+```javascript
+import { CharacterReferenceManager, CharacterSheetGenerator } from "@ares/story-character";
+```
+
+### Schema Identikit (spostato in `@ares/story-character-2d`)
+
+Validazione identikit personaggio e definizione angoli:
+
+```javascript
+import { CharacterIdentikitSchema, ANGLES } from "@ares/story-character-2d";
+```
 
 ## Quickstart
 

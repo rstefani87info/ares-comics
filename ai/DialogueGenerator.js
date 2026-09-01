@@ -5,6 +5,23 @@ import {
   PromptAssembler,
 } from "@ares/ai-3rd-party";
 
+const FRAMING_LABELS = {
+  "primo-piano-facciale": "extreme close-up on face",
+  "primo-piano-sguardo": "close-up on eyes/gaze",
+  "primo-piano-bocca": "close-up on mouth",
+  "primo-piano": "close-up",
+  "mezzo-piano": "medium close-up",
+  "piano-figura-intero": "full body shot",
+  "piano-figura-mezzo": "medium shot",
+  "piano-figura-totale": "wide full body shot",
+  "contro-piano": "low angle shot",
+  "profilo": "profile view",
+  "dorsale": "from behind",
+  "di-spalle": "over the shoulder",
+  "dall-alto": "high angle / bird's eye",
+  "dal-basso": "low angle / worm's eye",
+};
+
 function buildCharacterContext(character) {
   if (!character) return "";
   const parts = [];
@@ -32,8 +49,44 @@ function buildSceneContext(scene) {
 function emotionsToPrompt(emotions) {
   if (!Array.isArray(emotions) || emotions.length === 0) return "neutrale";
   return emotions
-    .map(([name, pct]) => `${name} ${pct ?? ""}`.trim())
+    .map(([name, pct]) => pct != null ? `${name} ${pct}%` : name)
     .join(", ");
+}
+
+function framingToPrompt(framing) {
+  if (!framing) return "";
+  const parts = [];
+  if (framing.type) {
+    const label = FRAMING_LABELS[framing.type] ?? framing.type;
+    parts.push(`inquadratura: ${label}`);
+  }
+  if (framing.angle) parts.push(`angolazione: ${framing.angle}`);
+  if (framing.distance) parts.push(`distanza: ${framing.distance}`);
+  if (framing.description) parts.push(framing.description);
+  return parts.join("; ");
+}
+
+function poseHintsToPrompt(poseHints) {
+  if (!poseHints) return "";
+  const parts = [];
+  if (poseHints.articulations?.length) {
+    for (const art of poseHints.articulations) {
+      const rot = art.rotation ?? {};
+      const rotStr = Object.entries(rot)
+        .filter(([, v]) => v != null)
+        .map(([axis, deg]) => `${axis}:${deg}°`)
+        .join(" ");
+      parts.push(`${art.joint}${rotStr ? ` (${rotStr})` : ""}`);
+    }
+  }
+  if (poseHints.weightShift != null) {
+    parts.push(`spostamento peso: ${poseHints.weightShift > 0 ? "destra" : "sinistra"} ${Math.abs(poseHints.weightShift)}`);
+  }
+  if (poseHints.lean != null) {
+    parts.push(`inclinazione: ${poseHints.lean}°`);
+  }
+  if (poseHints.description) parts.push(poseHints.description);
+  return parts.length > 0 ? `posa: ${parts.join(", ")}` : "";
 }
 
 export class DialogueGenerator {
@@ -63,14 +116,23 @@ export class DialogueGenerator {
     scene,
     existingText,
     emotions,
+    framing,
+    poseHints,
     instruction,
+    generateSpec = false,
+    defaultVariants,
   }) {
+    const variants = defaultVariants ?? this.defaultVariants;
     const assembler = new PromptAssembler();
     assembler.addSection("RUOLO", [
       "Sei un autore di dialoghi per fumetti professionista.",
       "Produci testi naturali, in italiano, aderenti al personaggio e al contesto.",
-      "Rispondi ESCLUSIVAMENTE con un array JSON di massimo 3 alternative, senza commenti.",
-      "Formato risposta: [{\"text\": \"...\"}, {\"text\": \"...\"}, {\"text\": \"...\"}]",
+      generateSpec
+        ? "Ogni alternativa deve includere: text, emotions (array di [nome, percentuale]), framing (oggetto con type/angle/distance), poseHints (oggetto con articulations/weightShift/lean)."
+        : "Rispondi ESCLUSIVAMENTE con un array JSON di massimo 3 alternative, senza commenti.",
+      generateSpec
+        ? "Formato: [{\"text\":\"...\",\"emotions\":[[\"nome\",pct]],\"framing\":{\"type\":\"...\"},\"poseHints\":{\"articulations\":[]}}, ...]"
+        : "Formato risposta: [{\"text\": \"...\"}, {\"text\": \"...\"}, {\"text\": \"...\"}]",
     ]);
 
     if (context?.project?.contextualInfo) {
@@ -89,9 +151,21 @@ export class DialogueGenerator {
       ]);
     }
 
+    if (framing) {
+      const framingDesc = framingToPrompt(framing);
+      if (framingDesc) assembler.addSection("INQUADRATURA", [framingDesc]);
+    }
+
+    if (poseHints) {
+      const poseDesc = poseHintsToPrompt(poseHints);
+      if (poseDesc) assembler.addSection("POSA", [poseDesc]);
+    }
+
     if (mode === "dialogue") {
       assembler.addSection("ATTIVITA'", [
-        "Genera battute di dialogo realistiche, tenendo conto della lunghezza tipica di un balloon da fumetto (max 3-4 frasi corte).",
+        generateSpec
+          ? "Genera battute di dialogo realistiche con relativa emotività, inquadratura e posa suggerite. La lunghezza tipica di un balloon da fumetto è max 3-4 frasi corte."
+          : "Genera battute di dialogo realistiche, tenendo conto della lunghezza tipica di un balloon da fumetto (max 3-4 frasi corte).",
       ]);
     } else if (mode === "caption") {
       assembler.addSection("ATTIVITA'", [
@@ -108,7 +182,7 @@ export class DialogueGenerator {
     }
 
     assembler.addSection("OUTPUT", [
-      `Restituisci ESATTAMENTE un array JSON con ${this.defaultVariants} alternative. Nessun testo extra.`,
+      `Restituisci ESATTAMENTE un array JSON con ${variants} alternative. Nessun testo extra.`,
     ]);
 
     return assembler.assemble();
@@ -163,22 +237,60 @@ export class DialogueGenerator {
     scene,
     context,
     emotions,
+    framing,
+    poseHints,
     instruction,
     variants,
   } = {}) {
-    if (variants != null) this.defaultVariants = variants;
     const prompt = this._assemblePrompt({
       mode: "dialogue",
       character,
       scene,
       context,
       emotions,
+      framing,
+      poseHints,
       instruction,
+      defaultVariants: variants,
     });
     return this._callProvider({
       prompt,
       sessionTask: `generate-dialogue:${character?.id ?? "anon"}`,
     });
+  }
+
+  async generateFullDialogueSpec({
+    character,
+    scene,
+    context,
+    emotions,
+    framing,
+    poseHints,
+    instruction,
+    variants,
+  } = {}) {
+    const prompt = this._assemblePrompt({
+      mode: "dialogue",
+      character,
+      scene,
+      context,
+      emotions,
+      framing,
+      poseHints,
+      instruction,
+      generateSpec: true,
+      defaultVariants: variants,
+    });
+    const rawVariants = await this._callProvider({
+      prompt,
+      sessionTask: `generate-dialogue-spec:${character?.id ?? "anon"}`,
+    });
+    return rawVariants.map((v) => ({
+      text: v.text ?? "",
+      emotions: Array.isArray(v.emotions) ? v.emotions : (emotions ?? []),
+      framing: v.framing ?? framing ?? null,
+      poseHints: v.poseHints ?? poseHints ?? null,
+    }));
   }
 
   async generateCaptionVariants({
@@ -187,12 +299,12 @@ export class DialogueGenerator {
     instruction,
     variants,
   } = {}) {
-    if (variants != null) this.defaultVariants = variants;
     const prompt = this._assemblePrompt({
       mode: "caption",
       scene,
       context,
       instruction,
+      defaultVariants: variants,
     });
     return this._callProvider({
       prompt,
@@ -209,7 +321,6 @@ export class DialogueGenerator {
     instruction,
     variants,
   } = {}) {
-    if (variants != null) this.defaultVariants = variants;
     const prompt = this._assemblePrompt({
       mode: "rewrite",
       character,
@@ -218,6 +329,7 @@ export class DialogueGenerator {
       existingText,
       emotions,
       instruction,
+      defaultVariants: variants,
     });
     return this._callProvider({
       prompt,

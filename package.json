@@ -4,20 +4,57 @@
   "description": "Ares Comics engine",
   "main": "index.js",
   "type": "module",
+  "bin": {
+    "ares-comfui-doctor": "./ai/comfyui/comfui-doctor.js",
+    "ares-comfui-generate": "./ai/scripts/comfui-generate-test.js",
+    "ares-comics-init": "./ai/scripts/comics-init.js",
+    "ares-comics-new-number": "./ai/scripts/comics-new-number.js",
+    "ares-storyline": "./ai/scripts/storyline-cli.js",
+    "comfui-doctor": "./ai/comfyui/comfui-doctor.js",
+    "comfui-generate-test": "./ai/scripts/comfui-generate-test.js",
+    "init-comics-project": "./ai/scripts/comics-init.js"
+  },
   "exports": {
     ".": "./index.js",
     "./ai": "./ai/index.js",
-    "./ai/DialogueGenerator": "./ai/DialogueGenerator.js"
+    "./ai/DialogueGenerator": "./ai/DialogueGenerator.js",
+    "./ai/comfyui": "./ai/comfyui/index.js",
+    "./ai/comfyui/schemas/sceneSpecSchema": "./ai/comfyui/schemas/sceneSpecSchema.js",
+    "./ai/comfyui/schemas/panelSpecSchema": "./ai/comfyui/schemas/panelSpecSchema.js",
+    "./ai/comfyui/schemas/dialogueEmotionSchema": "./ai/comfyui/schemas/dialogueEmotionSchema.js",
+    "./ai/internationalization": "./ai/internationalization/index.js",
+    "./cli/comfui-doctor": "./ai/comfyui/comfui-doctor.js",
+    "./cli/comfui-generate-test": "./ai/scripts/comfui-generate-test.js",
+    "./cli/comics-init": "./ai/scripts/comics-init.js",
+    "./cli/comics-new-number": "./ai/scripts/comics-new-number.js",
+    "./cli/storyline": "./ai/scripts/storyline-cli.js"
   },
   "peerDependencies": {
     "@ares/web-ui": "workspace:^"
   },
   "dependencies": {
     "@ares/ai-3rd-party": "workspace:^",
+    "@ares/scd": "workspace:^",
+    "@ares/story-character": "workspace:^",
+    "@ares/story-character-2d": "workspace:^",
     "@ares/web-ui": "workspace:^"
   },
   "scripts": {
-    "test": "node --test __tests__/smoke.test.js"
+    "test": "node --test __tests__/smoke.test.js",
+    "storyline:status": "ares-storyline status",
+    "storyline:plot": "ares-storyline plot",
+    "storyline:lint": "ares-storyline lint",
+    "storyline:coherence": "ares-storyline coherence",
+    "storyline:all": "ares-storyline all --save-tasks",
+    "image:generate": "comfui-generate-test",
+    "ares-comfui-doctor": "ares-comfui-doctor",
+    "ares-comfui-generate": "ares-comfui-generate",
+    "ares-comics-init": "ares-comics-init",
+    "ares-comics-new-number": "ares-comics-new-number",
+    "ares-storyline": "ares-storyline",
+    "comfui-doctor": "comfui-doctor",
+    "comfui-generate-test": "comfui-generate-test",
+    "init-comics-project": "init-comics-project"
   },
   "author": "Roberto Stefani",
   "license": "MIT",
